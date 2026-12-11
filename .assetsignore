@@ -1,0 +1,10 @@
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+server.js
+user_sync_data.json
+*.md
+*.py
+*.zip

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>注册岩土专业考试 · 极速通关复习系统</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#4f46e5">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            sepia: {
+              50: '#fbf9f4',
+              100: '#f5f0e6',
+              200: '#ebdcc5',
+              800: '#5c4832',
+              900: '#382a1b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- KaTeX CSS and JS for Mathematical Formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="if(window.renderKaTeXSafe) window.renderKaTeXSafe()"></script>
+
+  <!-- Core App Styles & Tablet Ergonomics -->
+  <style>
+    /* Touch & Tablet Optimizations */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      touch-action: manipulation;
+    }
+
+    /* Sepia Eye-Care Theme */
+    html.theme-sepia body {
+      background-color: #f6f1e8;
+      color: #3f3123;
+    }
+    html.theme-sepia .bg-white {
+      background-color: #fdfbf7 !important;
+      border-color: #e6dcce !important;
+    }
+    html.theme-sepia .bg-slate-50, html.theme-sepia .bg-slate-100 {
+      background-color: #ede3d3 !important;
+    }
+    html.theme-sepia .text-slate-900 {
+      color: #2b1f13 !important;
+    }
+    html.theme-sepia .text-slate-700, html.theme-sepia .text-slate-600 {
+      color: #544230 !important;
+    }
+
+    /* Font Scale Classes */
+    .text-size-sm .topic-content { font-size: 0.825rem; }
+    .text-size-md .topic-content { font-size: 0.925rem; }
+    .text-size-lg .topic-content { font-size: 1.05rem; }
+
+    /* Cloze / Mask Test Mode */
+    .cloze-target {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 4px;
+    }
+    .cloze-active .cloze-target {
+      background: #e2e8f0;
+      color: transparent !important;
+      user-select: none;
+      cursor: pointer;
+      position: relative;
+      display: inline-block;
+      min-width: 2.5rem;
+      border: 1px dashed #cbd5e1;
+      padding: 0 4px;
+      margin: 0 2px;
+      border-radius: 6px;
+    }
+    .cloze-active .cloze-target * {
+      visibility: hidden;
+    }
+    .cloze-active .cloze-target::after {
+      content: "❓ 点击答";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      visibility: visible;
+    }
+    html.dark .cloze-active .cloze-target {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    html.dark .cloze-active .cloze-target::after {
+      color: #94a3b8;
+    }
+    /* When Cloze is tapped to reveal */
+    .cloze-active .cloze-target.revealed {
+      background: #fef3c7 !important;
+      color: #78350f !important;
+      border: 1px solid #f59e0b !important;
+    }
+    .cloze-active .cloze-target.revealed * {
+      visibility: visible !important;
+      color: #78350f !important;
+    }
+    .cloze-active .cloze-target.revealed::after {
+      display: none;
+    }
+    html.dark .cloze-active .cloze-target.revealed {
+      background: #451a03 !important;
+      color: #fde68a !important;
+      border-color: #b45309 !important;
+    }
+    html.dark .cloze-active .cloze-target.revealed * {
+      color: #fde68a !important;
+    }
+
+    /* 3D Flashcard Flip */
+    .flashcard-scene {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+      border-radius: 1.25rem;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      background: white;
+      border: 1px solid #e2e8f0;
+    }
+    html.dark .flashcard-face {
+      background: #0f172a;
+      border-color: #1e293b;
+    }
+    html.theme-sepia .flashcard-face {
+      background: #fdfbf7;
+      border-color: #e6dcce;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: #fbfcfe;
+    }
+    html.dark .flashcard-back {
+      background: #111c33;
+    }
+
+    /* Macro Flippable Cards */
+    .macro-flip-scene {
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .macro-flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 125px;
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+      border-radius: 1rem;
+    }
+    .macro-flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .macro-flip-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .macro-flip-back {
+      transform: rotateY(180deg);
+    }
+    .macro-flip-inner.formula-flip-inner {
+      min-height: 255px;
+    }
+
+    /* Handwriting Canvas Dot-Grid Background for Formula Self-Testing */
+    .handwriting-pad-wrapper {
+      position: relative;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html.dark .handwriting-pad-wrapper {
+      background-color: #0f172a;
+      background-image: radial-gradient(#334155 1px, transparent 1px);
+    }
+    .handwriting-canvas {
+      display: block;
+      width: 100%;
+      height: 136px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Active Tab Pill */
+    .active-tab {
+      background-color: #4f46e5 !important;
+      color: white !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .inactive-tab {
+      color: #64748b;
+    }
+    html.dark .inactive-tab {
+      color: #94a3b8;
+    }
+
+    /* Scrollbars for tablets */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 flex flex-col antialiased">
+
+  <!-- TOP APP BAR (Sticky) -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm shrink-0">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <!-- Left: Menu Drawer Toggle + Title -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-menu-drawer" aria-label="打开目录" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+          ☰
+        </button>
+        <div class="min-w-0">
+          <div id="current-chapter-title" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate flex items-center">
+            岩土专业考试复习
+          </div>
+          <div id="chapter-weight-badge" class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold truncate">
+            先总体 · 后细节
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Icons (Theme, Font, Cloze, Stats, Sync) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- New Button: Formula Dictation Quick Link -->
+        <a href="formulas.html" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-sm active:scale-95" title="进入全科公式统一默写宝典（支持挖空默写、屏幕手写草稿与A4打印）">
+          <span>📝</span>
+          <span class="hidden sm:inline font-bold">公式默写</span>
+          <span class="sm:hidden font-bold">默写</span>
+        </a>
+
+        <!-- Button 1: Upload Local Device Progress (Push) -->
+        <button id="btn-upload-progress" onclick="window.uploadDeviceProgress()" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-sm active:scale-95" title="将本设备复习进度上传至云端">
+          <span id="upload-progress-icon" class="text-xs inline-block">⬆️</span>
+          <span class="hidden sm:inline font-bold">上传本设备进度</span>
+          <span class="sm:hidden font-bold">上传进度</span>
+        </button>
+
+        <!-- Button 2: Sync / Pull Latest Progress From All Devices (Pull) -->
+        <button id="btn-sync-latest" onclick="window.syncLatestCloudProgress()" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-sm active:scale-95" title="从云端拉取并同步所有设备中最新的进度">
+          <span id="sync-latest-icon" class="text-xs transition-transform inline-block">🔄</span>
+          <span class="hidden sm:inline font-bold">同步最新进度</span>
+          <span class="sm:hidden font-bold">同步最新</span>
+        </button>
+
+        <!-- Multi-device Sync Settings Modal Button -->
+        <button id="btn-sync-modal" onclick="window.openSyncModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-sm transition-all shrink-0" title="查看同步通道与备份设置">
+          <span id="sync-icon">🌐</span>
+        </button>
+
+        <!-- Cloze Mask Mode Toggle Button -->
+        <button id="btn-toggle-cloze" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1 transition-all">
+          👁️ <span class="hidden sm:inline">遮罩自测</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1 transition-all">
+          ☀️ <span class="hidden sm:inline">明亮</span>
+        </button>
+
+        <!-- Font Size Menu -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+          <button onclick="window.setFontSize('sm')" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700">A-</button>
+          <button onclick="window.setFontSize('md')" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700">A</button>
+          <button onclick="window.setFontSize('lg')" class="px-2 py-1 rounded-lg hover:bg-white dark:hover:bg-slate-700">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter Mastery Progress Strip -->
+    <div id="header-progress-container" class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 flex overflow-hidden">
+      <div id="header-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%" title="已掌握(简单)"></div>
+      <div id="header-progress-bar-orange" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%" title="巩固中(中等)"></div>
+      <div id="header-progress-bar-red" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%" title="需强化(困难)"></div>
+    </div>
+  </header>
+
+  <!-- SUBHEADER NAVIGATION TABS (Peer Subject Switcher + 6 Core Study Modes) -->
+  <nav class="sticky top-[57px] z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/80 py-2 shrink-0">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 space-y-2">
+      <!-- Top-Level Peer Subject Switcher Row -->
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/60 dark:border-slate-800/70">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-extrabold text-slate-400 dark:text-slate-500 shrink-0 mr-0.5">复习学科：</span>
+          <button id="top-subj-soil" onclick="window.selectSubject('soil')" class="px-3 py-1 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+            <span>🏗️</span>
+            <span>土力学</span>
+            <span id="top-subj-badge-soil" class="text-[10px] px-1.5 py-0.2 rounded-md bg-white/20 font-mono">10章</span>
+          </button>
+        </div>
+        <div id="header-progress-text" class="text-[11px] font-mono text-slate-400 font-semibold shrink-0 pl-1">
+          掌握度 0%
+        </div>
+      </div>
+
+      <!-- 6 Study Mode Tabs Row -->
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+        <button id="tab-btn-macro" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 active-tab">
+          <span>🧠</span> 宏观脉络
+        </button>
+        <button id="tab-btn-detail" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 inactive-tab">
+          <span>📖</span> 循序细节
+        </button>
+        <button id="tab-btn-compare" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 inactive-tab">
+          <span>⚖️</span> 易混对比
+        </button>
+        <button id="tab-btn-flashcard" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 inactive-tab">
+          <span>⚡</span> 速刷闪卡
+        </button>
+        <button id="tab-btn-traps" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 inactive-tab">
+          <span>⚠️</span> 易错雷区
+        </button>
+        <button id="tab-btn-matrix" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 inactive-tab" title="知识点掌握度全貌色块看板">
+          <span>🎯</span> 掌握度全貌
+        </button>
+        <button id="tab-btn-wrong_questions" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 inactive-tab bg-rose-50/80 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 shadow-sm" title="进入错题复习闪卡（198题真题原卷配图/精析/错题消灭）">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+          <span>❌ 错题复习</span>
+          <span id="wrong-q-badge-count" class="px-1.5 py-0.2 rounded-full bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200 text-[10px] font-mono font-bold">0</span>
+        </button>
+        <a href="formulas.html" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 bg-gradient-to-r from-purple-500/15 to-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700" title="打开全科公式统一默写与抽测页面">
+          <span>📝</span> 全科公式默写
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN SCROLLABLE CONTENT AREA -->
+  <main class="flex-1 overflow-y-auto">
+    <div id="main-content" class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 text-size-md">
+      <!-- Dynamically filled by app.js -->
+      <div class="flex items-center justify-center py-20 text-slate-400">
+        <div class="animate-pulse flex items-center gap-2">
+          <span>⚙️</span> 正在加载知识点数据库...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SIDEBAR DRAWER (Chapter Selector & Progress) -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="sidebar-drawer" class="fixed inset-y-0 left-0 z-50 w-72 sm:w-80 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs">岩</span>
+        <h2 class="text-sm font-black text-slate-900 dark:text-white">考试复习大纲</h2>
+      </div>
+      <button onclick="window.closeSidebar()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-sm font-bold">
+        ✕
+      </button>
+    </div>
+
+    <!-- Strategy Tip in Drawer -->
+    <div class="p-3 m-3 rounded-xl bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-slate-800 dark:to-slate-800/80 border border-indigo-100 dark:border-slate-700 text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed">
+      <div class="font-bold mb-1 flex items-center gap-1">🎯 极速复习法则：</div>
+      <div>1. 选章节先看<strong>【宏观脉络】</strong>建立树干</div>
+      <div>2. 进入<strong>【循序细节】</strong>逐项吸收并标记红黄绿</div>
+      <div>3. 打开<strong>【遮罩自测】</strong>手指点击回想巩固</div>
+      <div>4. 用<strong>【速刷闪卡】</strong>在平板上翻牌抽测冲刺</div>
+    </div>
+
+    <!-- Formula Dictation Page Quick Entry in Drawer -->
+    <a href="formulas.html" class="mx-3 mb-2 p-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white flex items-center justify-between shadow-md transition-transform active:scale-98">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">📝</span>
+        <div>
+          <div class="text-xs font-bold">全科公式统一默写宝典</div>
+          <div class="text-[10px] text-purple-200">涵盖四大科目全真核心考点公式</div>
+        </div>
+      </div>
+      <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-bold">进入 ➔</span>
+    </a>
+
+    <!-- Chapter List Area -->
+    <div id="sidebar-module-list" class="flex-1 overflow-y-auto p-3 space-y-1">
+      <!-- Filled dynamically -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-center">
+      <div class="text-[11px] text-slate-400">
+        注册土木工程师（岩土）基础考试复习
+      </div>
+      <div class="text-[10px] text-slate-400 mt-0.5">
+        平板离线模式已就绪 · 数据本地持久化保存
+      </div>
+    </div>
+  </aside>
+
+  <!-- KNOWLEDGE MATRIX COLOR PICKER MODAL (Long-Press / Tap Menu) -->
+  <div id="matrix-picker-overlay" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if(event.target===this) window.closeMatrixPicker()">
+    <div id="matrix-picker-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm shadow-2xl p-5 space-y-4 animate-scale-in">
+      <!-- Dynamically filled by app.js -->
+    </div>
+  </div>
+
+  <!-- MULTI-DEVICE SYNC & BACKUP MODAL -->
+  <div id="sync-modal-overlay" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-950/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-md shadow-indigo-600/30">
+            🌐
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">跨互联网免密全自动云同步</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">无论4G/5G还是任意Wi-Fi · 免口令实时打通</p>
+          </div>
+        </div>
+        <button onclick="window.closeSyncModal()" class="w-8 h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs">
+
+        <!-- 1. Cross-Internet Zero-Password Cloud Sync (Core Feature) -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="font-extrabold text-indigo-950 dark:text-indigo-200 text-xs sm:text-sm">公网云端实时通道</span>
+            </div>
+            <span id="cloud-status-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+              云端就绪
+            </span>
+          </div>
+
+          <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            🚀 <strong>无论连接何种网络</strong>（家庭Wi-Fi、手机4G/5G热点、图书馆公网）：<br>
+            只要在小平板和电脑上<strong>使用相同的同步代号</strong>，每次刷完闪卡就会<strong>全自动静默秒级同步</strong>，两端打开自动合流最新做题进度，彻底告别复制粘贴加密口令！
+          </div>
+
+          <!-- Channel Setting Box -->
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              <span>🔑 你的专属同步代号：</span>
+              <button onclick="window.generateRandomChannel()" class="text-indigo-600 hover:underline font-normal text-[10px]">🎲 生成随机代号</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="sync-channel-input" class="flex-1 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none text-xs font-mono font-bold text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500" placeholder="例如: geotech_2026">
+              <button onclick="window.saveSyncChannel()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 shrink-0 shadow-xs">
+                保存并生效
+              </button>
+            </div>
+            <div class="text-[10px] text-slate-400">💡 提示：在你的小平板和电脑两边填入完全相同的代号即可终身绑定。</div>
+          </div>
+
+          <!-- Manual Trigger Actions -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="window.syncLatestCloudProgress(true)" class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-bold hover:bg-indigo-100 flex items-center justify-center gap-1.5 transition-all shadow-xs">
+              <span>🔄</span> 同步所有设备最新进度
+            </button>
+            <button onclick="window.uploadDeviceProgress(true)" class="p-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center justify-center gap-1.5 transition-all shadow-sm">
+              <span>⬆️</span> 上传本设备进度
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Local LAN Server Auto-Backup (Dual Protection) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>🏠</span> 电脑本地局域网持久化双写
+            </span>
+            <span id="lan-status-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">
+              备用双写
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            当处于同一家庭 Wi-Fi 时，系统会自动同步一份到电脑本地硬盘（<code>user_sync_data.json</code>），形成“公网云端 + 电脑本地”双重安全保险。
+          </div>
+        </div>
+
+        <!-- 3. Offline JSON Backup File (Zero-Risk Guarantee) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>💾</span> 离线数据文件备份
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            如需手动留存底稿，可随时导出或导入本地 JSON 文件。
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="window.exportMemoryBackup()" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold hover:bg-slate-100 flex items-center justify-center gap-1 text-[11px] shadow-xs">
+              <span>⬇️</span> 导出备份文件
+            </button>
+            <label class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold hover:bg-slate-100 flex items-center justify-center gap-1 text-[11px] shadow-xs cursor-pointer">
+              <span>⬆️</span> 导入恢复备份
+              <input type="file" id="sync-file-input" accept=".json" class="hidden" onchange="window.importMemoryBackup(event)">
+            </label>
+          </div>
+        </div>
+
+        <!-- Notification Message Area -->
+        <div id="sync-modal-message" class="hidden p-3 rounded-xl text-center text-xs font-bold"></div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="sync-last-time">上次同步：--</span>
+        <button onclick="window.closeSyncModal()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 shadow-sm">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Core Data and App Scripts -->
+  <script src="paho-mqtt.min.js"></script>
+  <script src="data.js?v=20261211_pro_v1"></script>
+  <script src="wrong_questions_data.js?v=20261211_pro_v1"></script>
+  <script src="app.js?v=20261211_pro_v1"></script>
+</body>
+</html>

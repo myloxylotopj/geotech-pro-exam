@@ -1,0 +1,5 @@
+node_modules/
+user_sync_data.json
+*.zip
+.DS_Store
+Thumbs.db
